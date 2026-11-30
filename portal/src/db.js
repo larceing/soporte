@@ -257,28 +257,29 @@ const TABLAS = [
   // 30/11/2026 (Luis): la sesión del 25/11 valía 180 € (4 h a 45 €/h, tarifa de Pico Pico) y pasa a
   // Multiforte con su tarifa (15 €/h) sin tocarla. Los 120 € de diferencia (8 h a 15 €/h) se reparten
   // subiendo las horas de las sesiones pendientes de Multiforte: +1 h a cada una de las seis de antes
-  // y la del 25/11 a 6 h (4 + 2). Horas fijadas a mano; cada una solo si sigue como estaba.
+  // y la del 25/11 a 6 h (4 + 2). Horas fijadas a mano; cada una solo si sigue como estaba (también
+  // si ya tenía esas mismas horas puestas a mano).
   `UPDATE ha_trabajo SET horas = 6, horas_manual = 6, importe = ROUND(6 * tarifa, 2)
     WHERE codigo = 'SES-20261125-175335' AND tipo = 'TIEMPO' AND pago_id IS NULL
       AND sindri_pedido IS NULL AND horas_manual IS NULL`,
   `UPDATE ha_trabajo SET horas = 3, horas_manual = 3, importe = ROUND(3 * tarifa, 2)
     WHERE codigo = 'SES-20261026-233819' AND tipo = 'TIEMPO' AND horas = 2 AND pago_id IS NULL
-      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+      AND sindri_pedido IS NULL AND (horas_manual IS NULL OR horas_manual = 2)`,
   `UPDATE ha_trabajo SET horas = 2, horas_manual = 2, importe = ROUND(2 * tarifa, 2)
     WHERE codigo = 'SES-20261027-000850' AND tipo = 'TIEMPO' AND horas = 1 AND pago_id IS NULL
-      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+      AND sindri_pedido IS NULL AND (horas_manual IS NULL OR horas_manual = 1)`,
   `UPDATE ha_trabajo SET horas = 3, horas_manual = 3, importe = ROUND(3 * tarifa, 2)
     WHERE codigo = 'SES-20261027-090000' AND tipo = 'TIEMPO' AND horas = 2 AND pago_id IS NULL
-      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+      AND sindri_pedido IS NULL AND (horas_manual IS NULL OR horas_manual = 2)`,
   `UPDATE ha_trabajo SET horas = 5, horas_manual = 5, importe = ROUND(5 * tarifa, 2)
     WHERE codigo = 'SES-20261029-175239' AND tipo = 'TIEMPO' AND horas = 4 AND pago_id IS NULL
-      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+      AND sindri_pedido IS NULL AND (horas_manual IS NULL OR horas_manual = 4)`,
   `UPDATE ha_trabajo SET horas = 3, horas_manual = 3, importe = ROUND(3 * tarifa, 2)
     WHERE codigo = 'SES-20261029-213004' AND tipo = 'TIEMPO' AND horas = 2 AND pago_id IS NULL
-      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+      AND sindri_pedido IS NULL AND (horas_manual IS NULL OR horas_manual = 2)`,
   `UPDATE ha_trabajo SET horas = 4, horas_manual = 4, importe = ROUND(4 * tarifa, 2)
     WHERE codigo = 'SES-20261112-204215' AND tipo = 'TIEMPO' AND horas = 3 AND pago_id IS NULL
-      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+      AND sindri_pedido IS NULL AND (horas_manual IS NULL OR horas_manual = 3)`,
   // 30/11/2026 (Luis): sesión aparte del 25/11 en Multiforte, 2 h a su tarifa: revisión de las
   // bases de datos por errores en los análisis (el ordenador estaba apagado). Sin incidencia.
   `INSERT INTO ha_trabajo (codigo, cliente_id, concepto, detalle, dia, minutos, horas, horas_manual,
