@@ -1,5 +1,5 @@
 // Pruebas de cambiar el cliente de una incidencia: sus sesiones sin cobrar pasan al cliente nuevo,
-// con las mismas horas y tarifa (src/facturacion.js, sesionesAlCliente y repasarClientesDeSesiones).
+// con su tarifa (src/facturacion.js, sesionesAlCliente y repasarClientesDeSesiones).
 // Sin base de datos: una en memoria.
 //   node portal/tests/cliente-sesiones.js
 const assert = require('assert');
@@ -38,9 +38,9 @@ async function consulta(sql, p = []) {
   if (/FROM ha_trabajo\s+WHERE incidencia_id = \?/.test(sql)) {
     return trabajos.filter(t => t.incidencia_id === p[0] && t.tipo === 'TIEMPO' && !t.pago_id && !t.sindri_pedido).map(t => ({ ...t }));
   }
-  if (/^UPDATE ha_trabajo SET cliente_id = \? WHERE/.test(sql)) {
-    const t = trabajos.find(x => x.id === p[1] && !x.pago_id && !x.sindri_pedido);
-    if (t) t.cliente_id = p[0];
+  if (/^UPDATE ha_trabajo SET cliente_id = \?, tarifa = \?, importe = \?/.test(sql)) {
+    const t = trabajos.find(x => x.id === p[3] && !x.pago_id && !x.sindri_pedido);
+    if (t) Object.assign(t, { cliente_id: p[0], tarifa: p[1], importe: p[2] });
     return [];
   }
   throw new Error('Consulta no prevista: ' + sql);
@@ -57,8 +57,8 @@ const log = console.log;
   assert.deepStrictEqual(movidas.map(m => m.codigo), ['SES-A']);
   const a = trabajos[0];
   assert.strictEqual(a.cliente_id, 2, 'pasa a Multiforte');
-  assert.strictEqual(a.tarifa, 45, 'con la misma tarifa');
-  assert.strictEqual(a.importe, 180, 'vale lo mismo');
+  assert.strictEqual(a.tarifa, 15, 'con la tarifa de Multiforte');
+  assert.strictEqual(a.importe, 60, '4 h x 15');
   assert.strictEqual(trabajos[1].cliente_id, 1, 'lo cobrado no se toca');
   assert.strictEqual(trabajos[2].cliente_id, 1, 'lo que está en un pedido de Sindri no se toca');
   assert.strictEqual(trabajos[3].cliente_id, 1, 'lo bien puesto no cambia');
@@ -69,8 +69,8 @@ const log = console.log;
   // Cambiar el cliente de la incidencia mueve sus sesiones sin cobrar.
   incidencias[1].cliente_id = 2;
   const otra = await fact.sesionesAlCliente(11);
-  assert.deepStrictEqual(otra.map(m => [m.codigo, m.cliente, m.tarifa]), [['SES-D', 2, 45]]);
-  assert.strictEqual(trabajos[3].importe, 45);
+  assert.deepStrictEqual(otra.map(m => [m.codigo, m.cliente, m.tarifa]), [['SES-D', 2, 15]]);
+  assert.strictEqual(trabajos[3].importe, 15);
 
   // Sin cliente en la incidencia: al cliente por defecto de quien la hizo (el primero, Pico Pico).
   incidencias[1].cliente_id = null;
