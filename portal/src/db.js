@@ -278,7 +278,19 @@ const TABLAS = [
       AND sindri_pedido IS NULL AND horas_manual IS NULL`,
   `UPDATE ha_trabajo SET horas = 4, horas_manual = 4, importe = ROUND(4 * tarifa, 2)
     WHERE codigo = 'SES-20261112-204215' AND tipo = 'TIEMPO' AND horas = 3 AND pago_id IS NULL
-      AND sindri_pedido IS NULL AND horas_manual IS NULL`
+      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+  // 30/11/2026 (Luis): sesión aparte del 25/11 en Multiforte, 2 h a su tarifa: revisión de las
+  // bases de datos por errores en los análisis (el ordenador estaba apagado). Sin incidencia.
+  `INSERT INTO ha_trabajo (codigo, cliente_id, concepto, detalle, dia, minutos, horas, horas_manual,
+                           tarifa, importe, tipo, estado, autor, inicio, fin, creado_en)
+   SELECT 'SES-20261125-100000', t.cliente_id,
+          'Revisión de las bases de datos por errores en los análisis',
+          'Revisión de las bases de datos por unos errores en los análisis: el ordenador estaba apagado.',
+          '2026-11-25', 120, 2, 2, t.tarifa, ROUND(2 * t.tarifa, 2), 'TIEMPO', 'CERRADA', t.autor,
+          '2026-11-25 09:00:00', '2026-11-25 11:00:00', UTC_TIMESTAMP()
+     FROM ha_trabajo t
+    WHERE t.codigo = 'SES-20261125-175335'
+      AND NOT EXISTS (SELECT 1 FROM (SELECT codigo FROM ha_trabajo WHERE codigo = 'SES-20261125-100000') x)`
 ];
 
 async function migrar() {
