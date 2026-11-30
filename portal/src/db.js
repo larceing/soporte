@@ -254,13 +254,12 @@ const TABLAS = [
     WHERE t.tipo = 'TIEMPO' AND t.fin IS NULL`,
   // Horas a cobrar puestas a mano al corregir una sesión; NULL: las calcula Odin.
   `ALTER TABLE ha_trabajo ADD COLUMN IF NOT EXISTS horas_manual DECIMAL(8,2) NULL`,
-  // 30/11/2026: la sesión del 25/11 de Multiforte se apuntó en PRO con 4 h (la regla de franjas con
-  // recargo que tenía PRO entonces) y al subir la versión nueva quedó en 2 h (regla por hora
-  // empezada). Las sesiones ya apuntadas conservan sus horas (lo decidió Luis): vuelve a 4 h,
-  // fijadas a mano para que no se muevan más.
-  `UPDATE ha_trabajo SET horas = 4, horas_manual = 4, importe = ROUND(4 * tarifa, 2)
+  // 30/11/2026: la sesión del 25/11 se apuntó en PRO con 4 h a 45 €/h (180 €). Al pasarla a
+  // Multiforte cogió la tarifa de allí y, con la regla nueva de horas, quedó en 2 h a 15 €/h. Luis
+  // quiere que siga valiendo lo mismo: vuelve a 4 h a 45 €/h, con las horas fijadas a mano.
+  `UPDATE ha_trabajo SET horas = 4, horas_manual = 4, tarifa = 45, importe = 180
     WHERE codigo = 'SES-20261125-175335' AND tipo = 'TIEMPO' AND pago_id IS NULL
-      AND sindri_pedido IS NULL AND horas_manual IS NULL AND horas <> 4`
+      AND sindri_pedido IS NULL AND horas_manual IS NULL`
 ];
 
 async function migrar() {

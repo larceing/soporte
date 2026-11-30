@@ -223,8 +223,8 @@ async function trabajoDeTiempo({ incidenciaId, notaId, concepto, detalle, minuto
   );
 }
 
-// Cambia el cliente de una incidencia: sus sesiones aún sin cobrar pasan al cliente nuevo, con la
-// tarifa que les toca allí (como si se hubieran apuntado ahora), y en el siguiente envío Sindri las
+// Cambia el cliente de una incidencia: sus sesiones aún sin cobrar pasan al cliente nuevo con las
+// mismas horas y la misma tarifa (valen lo mismo; Luis, 30/11), y en el siguiente envío Sindri las
 // mueve de cliente. Sin cliente en la incidencia, cada sesión va al cliente por defecto de quien la
 // hizo. Lo cobrado, lo que ya está en un pedido de Sindri o en una factura no se toca.
 async function sesionesAlCliente(incidenciaId) {
@@ -235,18 +235,16 @@ async function sesionesAlCliente(incidenciaId) {
       WHERE incidencia_id = ? AND tipo = 'TIEMPO' AND pago_id IS NULL AND sindri_pedido IS NULL`, [Number(incidenciaId)]);
   if (!filas.length) return [];
   const ocupados = await trabajosOcupados();
-  const cfg = await config();
   const [fijo] = inc.cliente_id ? await consulta('SELECT * FROM ha_cliente WHERE id = ?', [inc.cliente_id]) : [];
   const movidas = [];
   for (const t of filas) {
     if (ocupados.has(Number(t.id))) continue;
     const cliente = fijo || await clientePorDefecto(t.autor || '').catch(() => null);
     if (!cliente || Number(cliente.id) === Number(t.cliente_id)) continue;
-    const tarifa = await tarifaPara(t.autor, cliente, cfg);
     await consulta(
-      'UPDATE ha_trabajo SET cliente_id = ?, tarifa = ?, importe = ? WHERE id = ? AND pago_id IS NULL AND sindri_pedido IS NULL',
-      [cliente.id, tarifa, redondear(Number(t.horas) * tarifa), t.id]);
-    movidas.push({ codigo: t.codigo, antes: Number(t.cliente_id), cliente: Number(cliente.id), tarifa });
+      'UPDATE ha_trabajo SET cliente_id = ? WHERE id = ? AND pago_id IS NULL AND sindri_pedido IS NULL',
+      [cliente.id, t.id]);
+    movidas.push({ codigo: t.codigo, antes: Number(t.cliente_id), cliente: Number(cliente.id), tarifa: Number(t.tarifa) });
   }
   return movidas;
 }
