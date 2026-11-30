@@ -254,11 +254,30 @@ const TABLAS = [
     WHERE t.tipo = 'TIEMPO' AND t.fin IS NULL`,
   // Horas a cobrar puestas a mano al corregir una sesión; NULL: las calcula Odin.
   `ALTER TABLE ha_trabajo ADD COLUMN IF NOT EXISTS horas_manual DECIMAL(8,2) NULL`,
-  // 30/11/2026: la sesión del 25/11 se apuntó en PRO a 4 h a 45 €/h (180 €, tarifa de Pico Pico).
-  // Pasa a Multiforte con su tarifa (15 €/h) y, para que siga valiendo 180 € sin tocar la tarifa,
-  // con 12 h a cobrar, fijadas a mano (Luis, 30/11).
-  `UPDATE ha_trabajo SET horas = 12, horas_manual = 12, importe = ROUND(12 * tarifa, 2)
+  // 30/11/2026 (Luis): la sesión del 25/11 valía 180 € (4 h a 45 €/h, tarifa de Pico Pico) y pasa a
+  // Multiforte con su tarifa (15 €/h) sin tocarla. Los 120 € de diferencia (8 h a 15 €/h) se reparten
+  // subiendo las horas de las sesiones pendientes de Multiforte: +1 h a cada una de las seis de antes
+  // y la del 25/11 a 6 h (4 + 2). Horas fijadas a mano; cada una solo si sigue como estaba.
+  `UPDATE ha_trabajo SET horas = 6, horas_manual = 6, importe = ROUND(6 * tarifa, 2)
     WHERE codigo = 'SES-20261125-175335' AND tipo = 'TIEMPO' AND pago_id IS NULL
+      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+  `UPDATE ha_trabajo SET horas = 3, horas_manual = 3, importe = ROUND(3 * tarifa, 2)
+    WHERE codigo = 'SES-20261026-233819' AND tipo = 'TIEMPO' AND horas = 2 AND pago_id IS NULL
+      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+  `UPDATE ha_trabajo SET horas = 2, horas_manual = 2, importe = ROUND(2 * tarifa, 2)
+    WHERE codigo = 'SES-20261027-000850' AND tipo = 'TIEMPO' AND horas = 1 AND pago_id IS NULL
+      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+  `UPDATE ha_trabajo SET horas = 3, horas_manual = 3, importe = ROUND(3 * tarifa, 2)
+    WHERE codigo = 'SES-20261027-090000' AND tipo = 'TIEMPO' AND horas = 2 AND pago_id IS NULL
+      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+  `UPDATE ha_trabajo SET horas = 5, horas_manual = 5, importe = ROUND(5 * tarifa, 2)
+    WHERE codigo = 'SES-20261029-175239' AND tipo = 'TIEMPO' AND horas = 4 AND pago_id IS NULL
+      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+  `UPDATE ha_trabajo SET horas = 3, horas_manual = 3, importe = ROUND(3 * tarifa, 2)
+    WHERE codigo = 'SES-20261029-213004' AND tipo = 'TIEMPO' AND horas = 2 AND pago_id IS NULL
+      AND sindri_pedido IS NULL AND horas_manual IS NULL`,
+  `UPDATE ha_trabajo SET horas = 4, horas_manual = 4, importe = ROUND(4 * tarifa, 2)
+    WHERE codigo = 'SES-20261112-204215' AND tipo = 'TIEMPO' AND horas = 3 AND pago_id IS NULL
       AND sindri_pedido IS NULL AND horas_manual IS NULL`
 ];
 
