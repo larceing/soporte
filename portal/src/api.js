@@ -213,7 +213,10 @@ router.patch('/incidencias/:id', ruta(async (req, res) => {
     }
   }
 
-  res.json(await conSesiones(await incidencias.actualizar(req.params.id, cambios), req.usuario.usuario));
+  const incidencia = await incidencias.actualizar(req.params.id, cambios);
+  // Sus sesiones sin cobrar se van con el cliente nuevo (y con su tarifa), también en Sindri.
+  if (cambios.clienteId !== undefined) await fact.sesionesAlCliente(incidencia.id);
+  res.json(await conSesiones(incidencia, req.usuario.usuario));
 }));
 
 // Con inicio y fin es una sesión apuntada a mano (la que se olvidó con el cronómetro, por

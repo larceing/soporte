@@ -223,6 +223,47 @@ async function trabajoDeTiempo({ incidenciaId, notaId, concepto, detalle, minuto
   );
 }
 
+// Cambia el cliente de una incidencia: sus sesiones aún sin cobrar pasan al cliente nuevo, con la
+// tarifa que les toca allí (como si se hubieran apuntado ahora), y en el siguiente envío Sindri las
+// mueve de cliente. Sin cliente en la incidencia, cada sesión va al cliente por defecto de quien la
+// hizo. Lo cobrado, lo que ya está en un pedido de Sindri o en una factura no se toca.
+async function sesionesAlCliente(incidenciaId) {
+  const [inc] = await consulta('SELECT cliente_id FROM ha_incidencia WHERE id = ?', [Number(incidenciaId) || 0]);
+  if (!inc) return [];
+  const filas = await consulta(
+    `SELECT id, codigo, cliente_id, horas, tarifa, autor FROM ha_trabajo
+      WHERE incidencia_id = ? AND tipo = 'TIEMPO' AND pago_id IS NULL AND sindri_pedido IS NULL`, [Number(incidenciaId)]);
+  if (!filas.length) return [];
+  const ocupados = await trabajosOcupados();
+  const cfg = await config();
+  const [fijo] = inc.cliente_id ? await consulta('SELECT * FROM ha_cliente WHERE id = ?', [inc.cliente_id]) : [];
+  const movidas = [];
+  for (const t of filas) {
+    if (ocupados.has(Number(t.id))) continue;
+    const cliente = fijo || await clientePorDefecto(t.autor || '').catch(() => null);
+    if (!cliente || Number(cliente.id) === Number(t.cliente_id)) continue;
+    const tarifa = await tarifaPara(t.autor, cliente, cfg);
+    await consulta(
+      'UPDATE ha_trabajo SET cliente_id = ?, tarifa = ?, importe = ? WHERE id = ? AND pago_id IS NULL AND sindri_pedido IS NULL',
+      [cliente.id, tarifa, redondear(Number(t.horas) * tarifa), t.id]);
+    movidas.push({ codigo: t.codigo, antes: Number(t.cliente_id), cliente: Number(cliente.id), tarifa });
+  }
+  return movidas;
+}
+
+// Al arrancar: las sesiones sin cobrar que se quedaron con otro cliente que el de su incidencia
+// (las apuntadas antes de cambiarlo, cuando el cambio aún no las movía) pasan al de la incidencia.
+async function repasarClientesDeSesiones() {
+  const incs = await consulta(
+    `SELECT DISTINCT t.incidencia_id AS id FROM ha_trabajo t JOIN ha_incidencia i ON i.id = t.incidencia_id
+      WHERE t.tipo = 'TIEMPO' AND t.pago_id IS NULL AND t.sindri_pedido IS NULL
+        AND i.cliente_id IS NOT NULL AND t.cliente_id <> i.cliente_id`);
+  const movidas = [];
+  for (const i of incs) movidas.push(...await sesionesAlCliente(i.id));
+  if (movidas.length) console.log('Sesiones pasadas al cliente de su incidencia: ' + movidas.map(m => m.codigo).join(', '));
+  return movidas;
+}
+
 // Corrige una sesión de trabajo: su hora de inicio y de fin y lo que se hizo. Se recalculan el
 // tiempo, las horas facturables, el importe (con la tarifa que ya tenía) y el día, y la nota de la
 // incidencia cambia con ella. Lo que ya está cobrado, facturado o en un pedido de Sindri no se toca.
@@ -561,6 +602,6 @@ module.exports = {
   config, configGuardar, horasFacturables, horasPorMinutos,
   clientes, clienteGuardar, clientePorId, COMPARTIBLE,
   cobroMarcar, cobroDeshacer,
-  trabajoDeTiempo, trabajoEditar, tramoValido, MAX_SESION_MIN, gastoCrear, trabajos, resumen, trabajoEstado, trabajosOcupados,
+  trabajoDeTiempo, trabajoEditar, sesionesAlCliente, repasarClientesDeSesiones, tramoValido, MAX_SESION_MIN, gastoCrear, trabajos, resumen, trabajoEstado, trabajosOcupados,
   grupoDe, vista, permisos, permisoGuardar, tarifaVer, tarifaGuardar
 };

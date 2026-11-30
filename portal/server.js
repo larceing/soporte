@@ -135,6 +135,8 @@ async function arrancar() {
 
   await require('./src/migrar-mantis').alArrancar();
   await auth.asegurarAdmin();
+  // Sesiones que se quedaron con el cliente de antes de cambiarlo en su incidencia.
+  await require('./src/facturacion').repasarClientesDeSesiones().catch(e => console.error('Repaso de clientes de sesiones: ' + e.message));
   await auth.asegurarEmailAdmin();
 
   const puerto = Number(process.env.PORT) || 3000;
