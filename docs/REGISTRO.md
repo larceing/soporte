@@ -8,7 +8,7 @@ contraseña ni clave: solo dónde se guarda cada una.
 | Pieza | Dónde | Notas |
 |---|---|---|
 | Código | https://github.com/larceing/soporte | Este repositorio (antes solo en el PC, en `DESARROLLO\gestor_incidecnias`). Imagen del portal: `ghcr.io/larceing/soporte` |
-| Aplicación (portal) | https://soporte.luiscontacto03.com | App `soporte` del servidor DEV/PRO: contenedores `soporte-dev-app-1` y `soporte-pro-app-1` (imagen `ghcr.io/larceing/soporte`), entrada con Keycloak. DEV en https://dev.luiscontacto03.com/soporte/ |
+| Aplicación: Odin (portal) | https://soporte.luiscontacto03.com | App `soporte` del servidor DEV/PRO: contenedores `soporte-dev-app-1` y `soporte-pro-app-1` (imagen `ghcr.io/larceing/soporte`), entrada con Keycloak. DEV en https://dev.luiscontacto03.com/soporte/ |
 | Motor de incidencias | Solo redes internas del servidor | Contenedor `incidencias-mantis`, MantisBT 2.28.4 sin modificar |
 | Base de datos | Solo redes internas del servidor | Contenedor `incidencias-db`, MariaDB 11.4. Tablas `mantis_*` (MantisBT) y `ha_*` (portal) |
 | Servidor | IP pública en Cloudflare (registro A de `soporte`), Ubuntu 24.04, 2 CPU, 3,7 GB RAM | Carpeta `/opt/apps/incidencias`. Comparte máquina con citas, krearte y app_spsil |
@@ -71,6 +71,15 @@ Entrar a MantisBT en producción (no es público): con un túnel SSH,
 y abrir http://localhost:8081.
 
 ## Historial
+
+### 2026-12-22
+
+- La app se llama **Odin** en el menú y en sus pantallas. La dirección (`/soporte/`), el identificador interno,
+  los contenedores y el repositorio siguen llamándose `soporte`: ahí están las conexiones.
+- Código y pantallas rehechos con el framework, con las mismas direcciones, datos y llaves. En DEV desde hoy
+  (`sha-09d04ae`), con copia previa de su base en `/opt/apps/incidencias-dev/backups/`. PRO sigue con la versión
+  anterior hasta que Luis dé su visto bueno.
+- Las excepciones al estándar están en `AGENTS.md`.
 
 ### 2026-10-18
 
