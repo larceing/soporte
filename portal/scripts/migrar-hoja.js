@@ -9,9 +9,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const { consulta, migrar, pool } = require('../src/db');
-const mantis = require('../src/mantis');
-const fact = require('../src/facturacion');
+const { consulta, pool } = require('../src/datos/db');
+const { migrar } = require('../src/datos/migraciones');
+const mantis = require('../src/modulos/mantis/mantis');
+const fact = require('../src/modulos/horas');
 
 const carpeta = process.argv[2] || '/migracion';
 const ZONA = 'Europe/Madrid';
