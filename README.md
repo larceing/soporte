@@ -1,10 +1,11 @@
 # Odin (gestor de incidencias)
 
-Sistema propio de incidencias, documentación y horas: el **portal** (`portal/`), con el aspecto
-del Gestor de peticiones. Node.js + Express, sin framework en el navegador, y MariaDB.
+Sistema propio de incidencias, documentación y horas: el **portal** (`portal/`), hecho
+con el framework de las aplicaciones. Node.js + Express en el servidor (`portal/src/`), React + MUI en las
+pantallas (`portal/interfaz/`) y MariaDB. Las reglas del código están en [AGENTS.md](AGENTS.md).
 
 Todo se guarda en tablas `ha_*`: incidencias, notas, adjuntos e historial
-(`portal/src/incidencias.js`), además de usuarios, cronómetro y horas. El gestor no cobra ni
+(`portal/src/modulos/incidencias/`), además de usuarios, cronómetro y horas. El gestor no cobra ni
 factura: las horas pendientes llegan a Sindri ([Llevar los datos a Sindri](#llevar-los-datos-a-sindri)),
 donde se pasan a un pedido y se facturan. Hasta ahora las incidencias
 vivían en **MantisBT 2.28.4**, que el portal usaba solo como almacén por su API REST. Ver
@@ -14,7 +15,7 @@ cuando DEV y PRO hayan copiado sus incidencias.
 ## Adiós a MantisBT
 
 Al arrancar, el portal copia una sola vez las incidencias de MantisBT a sus tablas
-(`portal/src/migrar-mantis.js`): las lee por la API, con la misma traducción que mostraba hasta
+(`portal/src/modulos/mantis/copiar.js`): las lee por la API, con la misma traducción que mostraba hasta
 ahora, y las guarda todas en una transacción, con sus números de incidencia, nota y adjunto
 (las sesiones de trabajo y los correos apuntan a ellos). Deja la marca
 `incidencias_copiadas_de_mantis` en `ha_config` y no lo repite. Las tablas `mantis_*` no se tocan:
@@ -168,7 +169,7 @@ Sin esas dos el portal funciona igual pero no envía nada (ni la vista previa de
 En el servidor DEV/PRO el portal entra con Keycloak (realm `general`), como las demás apps:
 el servidor le pone en su `app.env` `AUTH_MODO=sso` y su cliente (`soporte-dev`,
 `soporte-pro`). `/login` manda a la pantalla de Keycloak y vuelve a `/sso`
-(`portal/src/sso.js`). Entra quien administra la app: el grupo `/IT` o
+(`portal/src/modulos/cuenta/sso.js`). Entra quien administra la app: el grupo `/IT` o
 `/<ENTORNO>/Soporte/Admin`. El grupo `/<ENTORNO>/Soporte` sin `Admin` todavía no entra,
 porque el portal aún no tiene vista de cliente. Con Keycloak no hay contraseñas del
 portal: la entrada con usuario y contraseña, la recuperación y el cambio de contraseña
@@ -199,7 +200,7 @@ En **Ajustes**, «Descargar para Sindri» da un `.json` con:
 
 - el emisor y los clientes (con su contacto y su **tarifa por hora**, que en Sindri queda como tarifa
   propia del cliente; el descuento se pone en su ficha de Sindri);
-- los **servicios como artículos**: el catálogo de `portal/src/servicios.js` (Power BI, gateway,
+- los **servicios como artículos**: el catálogo de `portal/src/modulos/catalogo/servicios.js` (Power BI, gateway,
   recargas, IA, Azure, CI/CD, Microsoft 365, migración de ERP…), todos por horas con la tarifa
   general, y `SOP-CARGO` para los cobros sueltos. Cada trabajo va al primer servicio cuyas palabras
   salen en el título de su incidencia o en su concepto; si ninguno encaja, a desarrollos
@@ -220,7 +221,7 @@ se deja en «Automático», se usa el que se deduce del título.
 ### Envío automático
 
 Con la conexión puesta, lo pendiente de cobrar llega solo a **Por facturar** de Sindri, unos
-segundos después de cada cambio en el portal y cada 10 minutos (`portal/src/sindri.js`). Cada envío
+segundos después de cada cambio en el portal y cada 10 minutos (`portal/src/modulos/sindri/sindri.js`). Cada envío
 manda todo lo pendiente: Sindri actualiza lo que sigue pendiente allí y no toca lo que ya está en un
 pedido. Lo que aquí deja de estar pendiente (reabierto, «No se cobra», cobrado) se retira de Sindri
 si allí sigue pendiente. No crea pedidos ni facturas: eso se hace en Sindri, juntando lo pendiente
@@ -241,7 +242,7 @@ Con un Sindri que aún no admite altas, hay que importar antes una vez el ficher
 
 ## Gestor de tareas
 
-Cada incidencia abierta tiene su tarea en el gestor de tareas, sin hacer nada (`portal/src/tareas.js`,
+Cada incidencia abierta tiene su tarea en el gestor de tareas, sin hacer nada (`portal/src/modulos/tareas/tareas.js`,
 con la API normal de Tareas):
 
 - incidencia abierta sin tarea → se crea en el proyecto elegido, con su prioridad, su fecha límite,
@@ -259,6 +260,9 @@ apuntando aquí, que es quien las lleva a Sindri.
    la llave y el id del proyecto donde caen. También pueden ir como `TAREAS_URL`, `TAREAS_LLAVE` y
    `TAREAS_PROYECTO` en el `app.env`, y entonces mandan esas.
 
+En las dos conexiones, cambiar la dirección sin escribir la llave de la nueva se rechaza y no cambia nada:
+sigue la conexión que había.
+
 El enlace a la ficha usa `PORTAL_URL` (o `APP_URL_PUBLICA`, que pone el servidor).
 
 ## Corregir una sesión de trabajo
@@ -272,29 +276,15 @@ no es el bueno:
   el día y la nota de la incidencia se recalculan solos, y el historial apunta el cambio («Sesión»).
   En **Horas a cobrar** se pueden poner a mano (de 0,25 en 0,25, hasta 48); vacío, las calcula
   Odin. El cambio queda en el historial («Horas a cobrar») y se guarda en `ha_trabajo.horas_manual`.
-
-Cómo calcula Odin las horas (Ajustes, «Cómo se cuentan las horas»):
-
-- **Por franjas de reloj** (lo normal): cada franja de reloj que toca la sesión es una hora, y si
-  alguna cae fuera del horario normal (de 8 a 17, hora de España) se suma 1 h de recargo.
-  10:00–10:20 son 1 h, 09:50–10:10 son 2, 23:50–00:10 son 3 y 00:59–03:00 son 4.
-- **Por hora empezada**: 1 h mínimo y luego por hora empezada, como el gestor antiguo.
-
-- **Sesiones seguidas o que se pisan** (por franjas): cada franja de reloj se cobra una sola vez y el
-  recargo, una vez por jornada, entre todas las sesiones de la misma persona con el mismo cliente. La
-  jornada va de las 8 a las 8 del día siguiente: la madrugada cuenta en la noche anterior. Se reparte
-  por hora de inicio y a la sesión a la que no le queda nada nuevo le salen 0 h (no se manda a
-  Sindri). Ejemplo: 23:08–23:38, 23:35–00:08 y 00:12–00:23 son 2 + 1 + 0 = 3 h, no 7.
-
-Las sesiones pendientes se vuelven a repartir al apuntar, corregir o marcar «No facturar» una sesión,
-al cambiar cómo se cuentan las horas y al arrancar Odin. Las cobradas, las que están en un pedido de
-Sindri o facturadas y las que llevan horas puestas a mano no cambian, pero sus franjas cuentan.
 - **Añadir sesión con horas**: apunta una sesión con su inicio y su fin, por ejemplo la mañana que
   se trabajó sin cronómetro. Se guarda también como nota.
 
+Cada hora empezada se cobra entera: de 1 a 59 minutos es 1 h, de 60 a 119 son 2 h, y así. Vale para las
+sesiones nuevas y las que se corrigen; las de antes del 13/11/2026 conservan sus horas.
+
 Una sesión dura de 1 minuto a 24 horas, no acaba en el futuro y cuenta en el día en que empezó.
 Solo se corrige la propia, y no si ya está cobrada, facturada o en un pedido de Sindri. Lo pendiente
-se pone al día en Sindri unos segundos después. Pruebas: `node portal/tests/sesiones.js`.
+se pone al día en Sindri unos segundos después. Pruebas: `npm test --prefix portal`.
 
 ## Cuánto se ha cobrado
 
@@ -312,7 +302,15 @@ pendientes allí, la sincronización las retira. Si alguna está en un pedido de
 anula en Sindri (y su factura, con «Anular con rectificativa»). Un cobro marcado así se puede
 deshacer desde la misma sesión («Deshacer cobro»); los que vienen del gestor antiguo, no.
 
-## Pruebas de casuística
+## Pruebas
+
+En `portal/`: `npm run lint` (estilo y tipos), `npm test` (reglas de cada módulo) y
+`npm run test:contrato`, que necesita una MariaDB vacía (`CONTRATO_DB_HOST`, `CONTRATO_DB_PORT`,
+`CONTRATO_DB_USER`, `CONTRATO_DB_PASSWORD`). El contrato hace un recorrido entero contra copias de mentira
+de las otras apps y lo compara con `tests/contrato/esperado.json`: mismas respuestas, mismos envíos y mismos
+datos. Si cambia, es que se ha tocado una conexión. En `portal/interfaz/`: `npm test` y `npm run build`.
+
+### Casuística
 
 `portal/tests/casuistica.js` recorre los grafos de estados (incidencia, cronómetro y trabajo) y
 comprueba cada transición, permitida o prohibida, además de accesos, validaciones y
@@ -334,7 +332,7 @@ Reglas que fijan esas pruebas:
 ## Estructura
 
 ```
-portal/              aplicación propia (servidor en src/, pantallas en public/)
+portal/              aplicación propia (servidor en src/, pantallas en interfaz/)
 gestor_peticiones/   copia de referencia del Gestor de peticiones (Apps Script)
 config/              configuración de MantisBT (montada en el contenedor)
 plugins/HenryArce/   plugin de imagen propia (montado en el contenedor)
@@ -346,7 +344,7 @@ docker-compose.yml   web, base de datos y correo de pruebas
 ## Llaves de agente (`oda_…`)
 
 Para que un programa, por ejemplo un hilo de Claude, use la API de Odin **como la persona que crea
-la llave**, sin su contraseña ni Keycloak (`portal/src/agente.js`, tabla `ha_llave_agente`).
+la llave**, sin su contraseña ni Keycloak (`portal/src/modulos/agentes/agentes.js`, tabla `ha_llave_agente`).
 
 1. **Ajustes → Llaves de agente → Crear llave**: quién la usa (`claude`), qué puede (**Consultar** o
    **Consultar y cambiar**) y cuándo caduca (por defecto, nunca). Se ve una vez; solo queda su sha256.

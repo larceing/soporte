@@ -13,3 +13,8 @@ credenciales-iniciales.txt
 instalacion.log
 
 node_modules/
+
+# Lo genera la construcción de la interfaz
+portal/web/
+*.tsbuildinfo
+coverage/

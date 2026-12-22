@@ -10,5 +10,65 @@
     "tipo": "servidor",
     "imagen": "ghcr.io/larceing/soporte",
     "memoria_mb": 256
+  },
+  "estandar": "bloqueo",
+  "ficha": {
+    "dueno": "Soporte",
+    "descripcion": "Incidencias y peticiones, lo que se hace en cada una y las horas que lleva.",
+    "criticidad": "alta",
+    "datos": [
+      "personales",
+      "fiscales"
+    ]
+  },
+  "conexiones": {
+    "base_de_datos": "mariadb",
+    "consume": [
+      {
+        "servicio": "erp",
+        "para": "Llevar las horas y gastos pendientes de facturar",
+        "variables": [
+          "SINDRI_URL",
+          "SINDRI_LLAVE"
+        ]
+      },
+      {
+        "servicio": "tareas",
+        "para": "Una tarea por cada incidencia abierta",
+        "variables": [
+          "TAREAS_URL",
+          "TAREAS_LLAVE",
+          "TAREAS_PROYECTO"
+        ]
+      },
+      {
+        "servicio": "correo",
+        "para": "Enviar correos y avisos",
+        "variables": [
+          "MAIL_URL",
+          "MAIL_LLAVE"
+        ]
+      },
+      {
+        "servicio": "identidad",
+        "para": "Entrada única",
+        "variables": [
+          "KEYCLOAK_ISSUER",
+          "KEYCLOAK_CLIENT_ID",
+          "KEYCLOAK_CLIENT_SECRET"
+        ]
+      }
+    ],
+    "ofrece": [
+      {
+        "api": "/api/v1/",
+        "contrato": "/api/v1/openapi.json",
+        "entidades": [
+          "incidencia",
+          "trabajo",
+          "cliente"
+        ]
+      }
+    ]
   }
 }
