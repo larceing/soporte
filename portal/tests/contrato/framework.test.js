@@ -30,6 +30,8 @@ const PORTAL = path.join(__dirname, '../..');
     const entrada = await ana('POST', '/api/login', { usuario: 'ana', clave: 'clave-de-prueba-1' });
     assert.match(entrada.cookies[0], /Max-Age=43200;.*HttpOnly; SameSite=Lax/);
     assert.deepStrictEqual((await ana('GET', '/api/sesion')).datos.usuario, { usuario: 'ana', rol: 'admin' });
+    const api = (await ana('GET', '/api/v1/openapi.json')).datos;
+    assert.ok(api.paths['/incidencias/{id}'].patch && Object.keys(api.paths).length > 30);
     assert.deepStrictEqual((await ana('GET', '/api/v1/yo')).datos, (await ana('GET', '/api/yo')).datos);
 
     const e = await ana('POST', '/api/incidencias', { titulo: '' });

@@ -24,7 +24,8 @@ export function Lista({ lista, vacio }: { lista: Incidencia[]; vacio: string }) 
             <Box component={EnlaceRuta} to={`/incidencias/${i.id}`} sx={{ display: "block", p: 1.5, color: "inherit", textDecoration: "none", borderRadius: "inherit", "&:hover": { bgcolor: "action.hover" } }}>
               <Typography sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>{i.titulo}</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
-                {i.codigo} · #{i.id} · {fecha(i.actualizada, idioma)} · {duracion(i.minutos)}
+                {i.codigo} · #{i.id} · {fecha(i.actualizada, idioma)}
+                {i.minutos > 0 && ` · ${duracion(i.minutos)}`}
               </Typography>
               <Stack direction="row" useFlexGap spacing={0.75} sx={{ mt: 1, flexWrap: "wrap" }}>
                 <ChipEstado i={i} />

@@ -65,6 +65,7 @@ function bloquesPersonales({ mensaje, boton }) {
 }
 
 // adjuntos: [{ nombre, contenido (base64) }], como los recibe Mail.
+/** @param {{ para: any, asunto: any, mensaje: any, boton?: any, adjuntos?: any }} datos */
 function personal({ para, asunto, mensaje, boton, adjuntos }) {
   return enviar({
     para, asunto, bloques: [{ tipo: 'titulo', texto: asunto }, ...bloquesPersonales({ mensaje, boton })], pie: PIE_PERSONAL,

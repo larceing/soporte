@@ -1,12 +1,16 @@
 {
-  "name": "portal-incidencias",
-  "version": "0.1.0",
+  "name": "odin",
+  "version": "1.0.0",
   "private": true,
-  "description": "Portal propio de incidencias, documentación y horas.",
+  "description": "Odin: incidencias, documentación y horas.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "lint": "eslint . && tsc -p .",
+    "test": "node --test \"src/**/*.test.js\"",
+    "test:contrato": "node tests/contrato/contrato.test.js && node tests/contrato/framework.test.js",
+    "cobertura": "c8 --all --src src --include \"src/**/*.js\" --exclude \"**/*.test.js\" --check-coverage --lines 70 --functions 70 sh -c \"npm test && npm run test:contrato\""
   },
   "engines": {
     "node": ">=22"
@@ -14,5 +18,14 @@
   "dependencies": {
     "express": "^4.21.2",
     "mysql2": "^3.11.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/express": "^4.17.25",
+    "@types/node": "^22.20.8",
+    "c8": "^12.0.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "typescript": "~5.8.3"
   }
 }

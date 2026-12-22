@@ -11,7 +11,7 @@ import { dia, hoy } from "../formato";
 import { useT, type Clave } from "../i18n";
 
 export const Logo = ({ tam = 30 }: { tam?: number }) => (
-  <Box component="img" src="img/odin.png" alt="" sx={{ width: tam, height: tam, flex: "none", objectFit: "contain" }} />
+  <Box component="img" src="img/odin.png" alt="" sx={(x) => ({ width: tam, height: tam, flex: "none", objectFit: "contain", ...(x.palette.mode === "dark" ? { bgcolor: "#fff", borderRadius: 1, p: "3px" } : {}) })} />
 );
 
 export function Cargando() {
@@ -104,8 +104,14 @@ export const CampoFecha = ({ nombre, valor, cambiar, tipo = "date", ...resto }: 
 
 /** Filtros de un toque, en una fila que en el móvil se desliza. */
 export function Filtros<T extends string>({ nombre, valor, cambiar, opciones }: { nombre: string; valor: T; cambiar: (v: T) => void; opciones: [T, string][] }) {
+  const fila = useRef<HTMLDivElement>(null);
+  // En el móvil el elegido puede quedar fuera: se desliza hasta él.
+  useEffect(() => {
+    const e = fila.current?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (e && fila.current) fila.current.scrollLeft = e.offsetLeft - fila.current.offsetLeft - 48;
+  }, [valor]);
   return (
-    <Stack direction="row" role="group" aria-label={nombre} useFlexGap spacing={1} sx={{ flexWrap: { sm: "wrap" }, overflowX: "auto", py: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: "none" }}>
+    <Stack ref={fila} direction="row" role="group" aria-label={nombre} useFlexGap spacing={1} sx={{ flexWrap: { sm: "wrap" }, overflowX: "auto", py: 0.5, scrollbarWidth: "none" }}>
       {opciones.map(([v, texto]) => (
         <Chip key={v} label={texto} aria-pressed={v === valor} onClick={() => cambiar(v)} sx={{ height: 36, borderRadius: "10px", fontWeight: 600, border: 1, ...(v === valor ? { bgcolor: "marca.main", color: "marca.contrastText", borderColor: "marca.main", "&:hover, &.Mui-focusVisible": { bgcolor: "marca.dark" } } : { bgcolor: "background.paper", borderColor: "divider" }) }} />
       ))}

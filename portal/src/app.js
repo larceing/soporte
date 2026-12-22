@@ -8,6 +8,7 @@ const auth = require('./modulos/cuenta/cuenta');
 const sso = require('./modulos/cuenta/sso');
 const { responder, manejador } = require('./plataforma/errores');
 const { prefijoDe, portadaDe, conPrefijo } = require('./plataforma/prefijo');
+const { openapi } = require('./plataforma/openapi');
 const registro = require('./plataforma/registro');
 const { salud } = require('./plataforma/salud');
 const { cabeceras, soloPropias } = require('./plataforma/seguridad');
@@ -79,6 +80,7 @@ function crear() {
   // La API, en su dirección de siempre y en /api/v1.
   const conSesion = (req, res, next) => auth.requiereSesion(req, res, next).catch(next);
   const agente = agentes.router(api);
+  app.get('/api/v1/openapi.json', conSesion, (req, res) => res.json(openapi(agentes.rutasDe(api), VERSION, req.prefijo)));
   for (const raiz of ['/api/v1', '/api']) {
     app.use(raiz + '/agente', conSesion, agente);
     app.use(raiz, conSesion, api);

@@ -42,7 +42,6 @@ function espera(nombre, r, status) {
   return r.datos;
 }
 
-const HOY = new Date().toISOString().slice(0, 10);
 const nueva = async (extra) => (await api('POST', '/api/incidencias', { tipo: 'Incidencia', titulo: 'Prueba ' + Date.now() + Math.random(), descripcion: 'x', ...extra })).datos;
 
 async function acceso() {

@@ -40,7 +40,6 @@ services:
     volumes:
       - ./portal/server.js:/app/server.js:ro
       - ./portal/src:/app/src:ro
-      - ./portal/public:/app/public:ro
       - ./portal/scripts:/app/scripts:ro
       - ./migracion:/migracion:ro
     depends_on:

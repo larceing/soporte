@@ -26,7 +26,7 @@ function tramoValido(inicio, fin) {
   if (isNaN(a.getTime()) || isNaN(b.getTime())) throw new ErrorUsuario('Indica la hora de inicio y la de fin.', 400, 'indica_hora_inicio_fin');
   a.setSeconds(0, 0);
   b.setSeconds(0, 0);
-  const minutos = Math.round((b - a) / 60000);
+  const minutos = Math.round((b.getTime() - a.getTime()) / 60000);
   if (minutos < 1) throw new ErrorUsuario('La hora de fin tiene que ser posterior a la de inicio.', 400, 'hora_fin_tiene_ser_posterior');
   if (minutos > MAX_SESION_MIN) throw new ErrorUsuario('Una sesión no puede superar las 24 horas. Si trabajaste dos días, apunta dos sesiones.', 400, 'sesion_no_puede_superar_24');
   if (b.getTime() > Date.now() + 5 * 60000) throw new ErrorUsuario('La sesión no puede acabar en el futuro.', 400, 'sesion_no_puede_acabar_futuro');

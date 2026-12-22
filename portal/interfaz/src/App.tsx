@@ -197,7 +197,7 @@ export function App({ alternarTema }: { alternarTema: () => void }) {
                 to={a}
                 aria-current={actual?.a === a ? "page" : undefined}
                 icon={<Icono fontSize="small" />}
-                sx={{ minWidth: 0, px: 0.25, "& .MuiBottomNavigationAction-label, & .Mui-selected": { fontSize: 12 } }}
+                sx={{ minWidth: 0, px: 0.25, "& .MuiBottomNavigationAction-label, & .MuiBottomNavigationAction-label.Mui-selected": { fontSize: 12 } }}
               />
             ))}
           </BottomNavigation>

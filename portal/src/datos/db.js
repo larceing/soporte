@@ -17,6 +17,8 @@ const pool = mysql.createPool({
   decimalNumbers: true
 });
 
+/** Devuelve las filas o, al escribir, el resultado de MySQL.
+ * @param {string} sql @param {any} [params] @returns {Promise<any>} */
 async function consulta(sql, params) {
   const [filas] = await pool.query(sql, params);
   return filas;

@@ -348,7 +348,7 @@ function Ficheros({ ficha, poner }: Parte) {
     <Panel
       accion={
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-          <Button variant="outlined" startIcon={<UploadFileOutlined />} disabled={ocupado} onClick={() => campo.current?.click()}>
+          <Button variant="outlined" startIcon={<UploadFileOutlined />} disabled={ocupado} onClick={() => campo.current?.click()} sx={{ whiteSpace: "nowrap", flex: "none" }}>
             {t("ficha.subir")}
           </Button>
           <Typography variant="body2" color="text.secondary">

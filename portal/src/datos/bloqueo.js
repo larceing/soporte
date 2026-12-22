@@ -7,7 +7,7 @@ async function conBloqueo(nombre, hacer, espera = 0) {
   const clave = (process.env.DB_NAME + ':' + nombre).slice(-64);
   let mio = false;
   try {
-    const [[fila]] = await con.query('SELECT GET_LOCK(?, ?) AS mio', [clave, espera]);
+    const [[fila]] = /** @type {any} */ (await con.query('SELECT GET_LOCK(?, ?) AS mio', [clave, espera]));
     mio = fila.mio === 1;
     return mio ? await hacer() : null;
   } finally {

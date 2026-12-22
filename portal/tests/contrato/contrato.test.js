@@ -17,6 +17,8 @@ function paso(p) {
   let datos = p.datos;
   // Los errores llevan además la clave, el número de la petición y ok: false.
   if (p.estado >= 400 && datos && datos.error && datos.peticion) datos = sin(datos, new Set(['ok', 'clave', 'peticion']));
+  // Con la misma hora de actividad, el orden entre dos incidencias da igual.
+  if (/^GET \/api\/incidencias($|\?)/.test(p.peticion) && Array.isArray(datos)) datos = [...datos].sort((a, b) => a.id - b.id);
   // La versión de antes enseñaba una ruta que no existe (_ALL).
   if (/agente\/rutas/.test(p.peticion) && Array.isArray(datos)) datos = datos.filter(r => r.metodo !== '_ALL');
   if (typeof datos === 'string') datos = datos.replace(/^\| _ALL .*\n/gm, '');

@@ -139,6 +139,7 @@ const anotar = (con, id, campo, antes, despues) => con.query(
 
 const tocar = (con, id) => con.query('UPDATE ha_incidencia SET actualizada = UTC_TIMESTAMP() WHERE id = ?', [id]);
 
+/** @param {{ tipo?: any, titulo?: any, descripcion?: any, prioridad?: any, limite?: any, autor?: any, dueno?: any, clienteId?: any }} datos */
 async function crear({ tipo, titulo, descripcion, prioridad, limite, autor, dueno, clienteId }) {
   const ahora = new Date();
   const id = await enTransaccion(async con => {
@@ -209,6 +210,7 @@ async function actualizar(id, cambios) {
 }
 
 // fecha: cuándo acabó el trabajo, si no es ahora (una sesión apuntada con sus horas).
+/** @param {any} id @param {{ texto?: any, minutos?: any, autor?: any, fecha?: any }} nota */
 async function anadirNota(id, { texto, minutos, autor, fecha }) {
   const actual = await obtener(id);
   const notaId = await enTransaccion(async con => {

@@ -52,7 +52,7 @@ function Raiz() {
     <ProveedorIdioma>
       {(idioma) => (
         <ThemeProvider theme={temas[idioma]}>
-          <CssBaseline />
+          <CssBaseline enableColorScheme />
           {restablece ? <Restablecer /> : <RouterProvider router={rutas} />}
         </ThemeProvider>
       )}

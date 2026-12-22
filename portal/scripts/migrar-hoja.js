@@ -18,7 +18,7 @@ const carpeta = process.argv[2] || '/migracion';
 const ZONA = 'Europe/Madrid';
 
 function leerCsv(nombre) {
-  const texto = fs.readFileSync(path.join(carpeta, nombre + '.csv'), 'utf8').replace(/^﻿/, '');
+  const texto = fs.readFileSync(path.join(carpeta, nombre + '.csv'), 'utf8').replace(/^\uFEFF/, '');
   const filas = [];
   let fila = [];
   let campo = '';

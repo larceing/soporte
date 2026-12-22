@@ -3,6 +3,7 @@ const { consulta } = require('../db');
 const { conBloqueo } = require('../bloqueo');
 const registro = require('../../plataforma/registro');
 
+/** @type {[number, string[]][]} */
 const MIGRACIONES = [
   [1, require('./001-base')],
   [2, require('./002-framework')]

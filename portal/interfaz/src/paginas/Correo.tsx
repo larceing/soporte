@@ -82,7 +82,7 @@ export function Correo() {
             <TextField multiline minRows={9} label={t("correo.mensaje")} value={d.mensaje} onChange={poner("mensaje")} helperText={t("correo.ayuda")} />
           </Stack>
           <Accordion disableGutters variant="outlined" sx={{ mt: 2, "&::before": { display: "none" } }}>
-            <AccordionSummary expandIcon={<ExpandMoreOutlined />}>{t("correo.boton")}</AccordionSummary>
+            <AccordionSummary expandIcon={<ExpandMoreOutlined />}><Typography>{t("correo.boton")}</Typography></AccordionSummary>
             <AccordionDetails>
               <Campos>
                 <TextField label={t("correo.botonTexto")} value={d.botonTexto} onChange={poner("botonTexto")} slotProps={{ htmlInput: { maxLength: 60 } }} />

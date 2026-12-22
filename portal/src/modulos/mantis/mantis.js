@@ -248,6 +248,7 @@ function fechaLimite(dia) {
   return dia ? dia + 'T12:00:00+00:00' : '';
 }
 
+/** @param {{ tipo?: any, titulo?: any, descripcion?: any, prioridad?: any, limite?: any }} datos */
 async function crear({ tipo, titulo, descripcion, prioridad, limite }) {
   const cuerpo = {
     summary: codificarTitulo(titulo),
