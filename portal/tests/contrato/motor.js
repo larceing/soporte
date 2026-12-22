@@ -79,6 +79,8 @@ function normalizador(direcciones) {
     let t = s;
     for (const [nombre, url] of Object.entries(direcciones)) t = t.split(url).join('<' + nombre + '>').split(encodeURIComponent(url)).join('<' + nombre + '>');
     return t
+      // Según la máquina, la misma dirección llega como IPv4 o IPv6.
+      .replace(/::ffff:127\.0\.0\.1/g, '127.0.0.1')
       .replace(/\p{L}+, \d{1,2} de \p{L}+ de \d{4}, \d{1,2}:\d{2}/gu, '<ahora largo>')
       .replace(/oda_[A-Za-z0-9_-]{43}/g, '<llave>')
       .replace(/\b[a-f0-9]{64}\b/g, '<azar>').replace(/\b[a-f0-9]{48}\b/g, '<azar>')
