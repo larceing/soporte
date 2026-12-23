@@ -105,6 +105,9 @@ export const errores: Record<string, string> = {
   titulo_no_puede_quedar_vacio: "The title cannot be empty.",
   trabajo_no_encontrado: "Entry not found.",
   trabajo_no_tuyo: "That entry is not yours.",
+  separar_tu: "You cannot separate yourself: do it with someone else.",
+  no_aparte: "That person does not work separately.",
+  aparte_con_datos: "They already have their own company, clients or issues: they cannot be joined back.",
   tuyo_ves: "You can already see your own.",
   ya_existe: "There is already one like it. Reload and try again.",
 };

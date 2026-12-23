@@ -16,11 +16,26 @@ const CLAVE = 'clave-de-prueba-1';
     // Eva entra con la misma clave que Ana y tiene su propia empresa de Sindri.
     await enBase(BASE, `INSERT INTO ha_usuario (usuario, clave_hash, rol, email, creado_en)
       SELECT 'eva', clave_hash, rol, '', UTC_TIMESTAMP() FROM ha_usuario WHERE usuario = 'ana'`);
-    await enBase(BASE, "INSERT INTO ha_sindri_persona (usuario, llave, actualizada) VALUES ('eva', '', UTC_TIMESTAMP())");
     await enBase(BASE, "INSERT INTO ha_config (clave, valor) VALUES ('EMISOR_NOMBRE', 'Empresa de Ana'), ('EMISOR_NIF', '12345678Z')");
     const [ana, eva] = [cliente(odin.url), cliente(odin.url)];
     await ana('POST', '/api/login', { usuario: 'ana', clave: CLAVE });
     await eva('POST', '/api/login', { usuario: 'eva', clave: CLAVE });
+    // Mientras no trabaja aparte ve lo de Ana. Ana la separa y deja de verlo; se puede deshacer
+    // hasta que tenga algo suyo, y quien trabaja aparte no puede separar a nadie.
+    await ana('POST', '/api/clientes', { nombre: 'Antes de separar', nif: 'B4444444' });
+    const ve = async () => (await eva('GET', '/api/clientes')).datos.some(c => c.nombre === 'Antes de separar');
+    const aparte = (quien, usuario, si) => quien('PUT', '/api/sindri/aparte', { usuario, aparte: si });
+    assert.strictEqual(await ve(), true);
+    assert.deepStrictEqual((await aparte(ana, 'Eva ', true)).datos.aparte, ['eva']);
+    assert.strictEqual(await ve(), false);
+    assert.strictEqual((await aparte(ana, 'eva', false)).estado, 200);
+    assert.strictEqual(await ve(), true);
+    assert.strictEqual((await aparte(ana, 'eva', false)).estado, 404);
+    assert.strictEqual((await aparte(ana, 'ana', true)).estado, 400);
+    assert.strictEqual((await aparte(ana, 'eva', true)).estado, 200);
+    assert.strictEqual((await aparte(eva, 'ana', true)).estado, 403);
+    assert.strictEqual((await aparte(eva, 'eva', false)).estado, 403);
+    assert.deepStrictEqual((await eva('GET', '/api/sindri/aparte')).datos, { puede: false, personas: [], aparte: [] });
     await ana('POST', '/api/clientes', { nombre: 'Cliente de Ana', nif: 'B1111111', notas: 'Privado' });
     await ana('POST', '/api/clientes', { nombre: 'Compartido', nif: 'B2222222' });
     await eva('POST', '/api/clientes', { nombre: 'Cliente de Eva', nif: 'B3333333' });
@@ -28,6 +43,8 @@ const CLAVE = 'clave-de-prueba-1';
     const nombres = async quien => (await quien('GET', '/api/exportar-sindri')).datos.clientes.map(c => c.name).filter(n => /Cliente de|Compartido/.test(n)).sort();
     assert.deepStrictEqual(await nombres(eva), ['Cliente de Eva']);
     assert.deepStrictEqual(await nombres(ana), ['Cliente de Ana', 'Compartido']);
+
+    assert.strictEqual((await aparte(ana, 'eva', false)).estado, 409);
 
     // Si trabaja para un cliente compartido, ese sí va con lo que tiene por facturar.
     const [{ id }] = await enBase(BASE, "SELECT id FROM ha_cliente WHERE nombre = 'Compartido'");

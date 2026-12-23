@@ -99,6 +99,7 @@ export type EstadoSindri = {
   mia: { configurada: boolean; enEspera: boolean; ultima: EnvioSindri | null };
   personas: string[];
 };
+export type QuienAparte = { puede: boolean; personas: string[]; aparte: string[] };
 export type EstadoTareas = {
   configurado: boolean;
   url: string;

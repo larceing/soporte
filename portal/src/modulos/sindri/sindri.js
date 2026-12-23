@@ -17,6 +17,7 @@
 const { consulta } = require('../../datos/db');
 const { conBloqueo } = require('../../datos/bloqueo');
 const { ErrorUsuario } = require('../../plataforma/errores');
+const { texto } = require('../../plataforma/util');
 const registro = require('../../plataforma/registro');
 const fact = require('../horas');
 const { datosParaSindri } = require('./exportar');
@@ -356,6 +357,38 @@ function arrancar() {
   setInterval(() => sincronizar().catch(e => registro.error('sindri_envio', { motivo: e.message })), CADA).unref?.();
 }
 
+// Quién trabaja aparte: con su llave ('personas') o aún sin ella ('aparte'). Solo lo ve el grupo general.
+async function quienAparte(usuario) {
+  const todas = await personasConLlave();
+  if (todas.has(usuario)) return { puede: false, personas: [], aparte: [] };
+  const con = si => [...todas].filter(([, l]) => Boolean(l) === si).map(([u]) => u);
+  return { puede: true, personas: con(true), aparte: con(false) };
+}
+
+// Quien lleva el gestor pone a otra persona a trabajar aparte sin esperar a que ponga su llave: desde
+// ese momento solo ve lo suyo, y sus horas esperan a esa llave. Una llave ya puesta no se toca.
+async function separar(quien, otro) {
+  const o = texto(otro, 100).toLowerCase();
+  if (!o) throw new ErrorUsuario('Indica el usuario.', 400, 'indica_usuario');
+  if (o === quien) throw new ErrorUsuario('No puedes separarte a ti: hazlo con otra persona.', 400, 'separar_tu');
+  await consulta('INSERT IGNORE INTO ha_sindri_persona (usuario, llave, actualizada) VALUES (?, ?, UTC_TIMESTAMP())', [o, '']);
+  programar();
+  return quienAparte(quien);
+}
+
+// Vuelve a trabajar con el grupo general. Solo si aún no tiene llave propia, clientes ni incidencias: si no,
+// lo suyo se mezclaría con lo de los demás.
+async function juntar(quien, otro) {
+  const o = texto(otro, 100).toLowerCase();
+  const llave = (await personasConLlave()).get(o);
+  if (llave === undefined) throw new ErrorUsuario('Esa persona no trabaja aparte.', 404, 'no_aparte');
+  const suyos = await consulta('SELECT 1 FROM ha_cliente WHERE dueno = ? UNION ALL SELECT 1 FROM ha_incidencia WHERE dueno = ? LIMIT 1', [o, o]);
+  if (llave || suyos.length) throw new ErrorUsuario('Ya tiene su empresa, sus clientes o sus incidencias: no se puede juntar.', 409, 'aparte_con_datos');
+  await consulta("DELETE FROM ha_sindri_persona WHERE usuario = ? AND llave = ''", [o]);
+  programar();
+  return quienAparte(quien);
+}
+
 async function estado(usuario) {
   const c = await conexion();
   const personas = await personasConLlave();
@@ -370,4 +403,4 @@ async function estado(usuario) {
   };
 }
 
-module.exports = { servicios, arrancar, programar, sincronizar, estado, guardarConexion, guardarMia, trabajosPendientes, elementosParaSindri };
+module.exports = { servicios, arrancar, programar, sincronizar, estado, guardarConexion, guardarMia, quienAparte, separar, juntar, trabajosPendientes, elementosParaSindri };

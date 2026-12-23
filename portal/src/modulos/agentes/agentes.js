@@ -25,6 +25,8 @@ const PROHIBIDO = [
   [/.*/, /^\/cuenta(\/|$)/],
   [/.*/, /^\/llaves-agente(\/|$)/],
   [/^(PUT|POST|PATCH|DELETE)$/, /^\/sindri(\/mia)?$/],
+  // Quién trabaja aparte lo decide una persona, no un agente.
+  [/./, /^\/sindri\/aparte$/],
   [/^(PUT|POST|PATCH|DELETE)$/, /^\/tareas$/],
   [/.*/, /^\/(login|logout|recuperar|restablecer)$/]
 ];

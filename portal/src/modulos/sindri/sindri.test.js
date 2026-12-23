@@ -30,6 +30,7 @@ async function consulta(sql, p = []) {
   if (/SELECT usuario FROM ha_sindri_persona/.test(sql)) return [...personasLlave.keys()].map(usuario => ({ usuario }));
   if (/FROM ha_trabajo WHERE id = \?/.test(sql)) return trabajos.filter(t => t.id === p[0]);
   if (/FROM ha_sindri_persona/.test(sql)) return [...personasLlave].map(([usuario, llave]) => ({ usuario, llave }));
+  if (/INSERT IGNORE INTO ha_sindri_persona/.test(sql)) { if (!personasLlave.has(p[0])) personasLlave.set(p[0], p[1]); return []; }
   if (/INSERT INTO ha_sindri_persona/.test(sql)) { personasLlave.set(p[0], p.length > 1 ? p[1] : ''); return []; }
   if (/DELETE FROM ha_config/.test(sql)) { config.delete('SINDRI_LLAVE'); return []; }
   if (/FROM ha_config WHERE clave IN/.test(sql)) return [...config].filter(([k]) => k.startsWith('SINDRI_')).map(([clave, valor]) => ({ clave, valor }));
@@ -262,6 +263,11 @@ const base = { cliente_id: 1, estado: 'CERRADA', pago_id: null, tipo: 'TIEMPO', 
   assert.ok(compartido && compartido.deOtro);
   await assert.rejects(fact.clienteGuardar({ id: compartido.id, nombre: 'Otro nombre' }, 'ivan'), /no es tuyo/);
   await assert.rejects(fact.permisoGuardar('ivan', 'luis', 'todo', true), /qué compartir/);
+
+  // Quien ya tiene su llave la conserva aunque lo separen.
+  await sindri.guardarMia('ivan', { llave: LLAVE_IVAN });
+  assert.deepStrictEqual((await sindri.separar('luis', 'ivan')).aparte, []);
+  assert.strictEqual(personasLlave.get('ivan'), LLAVE_IVAN);
 
   // Tarifa por persona: quien tiene su empresa cobra la suya y, si no ha puesto ninguna, 1.
   assert.strictEqual((await fact.tarifaVer('ivan')).seAplica, 1);

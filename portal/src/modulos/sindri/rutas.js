@@ -33,6 +33,18 @@ function rutas(router) {
     res.json(await sindri.guardarMia(req.usuario.usuario, { llave: b.llave, quitar: b.quitar === true }));
   }));
 
+  // Poner a otra persona a trabajar aparte (o deshacerlo). Quien ya trabaja aparte no puede.
+  router.get('/sindri/aparte', ruta(async (req, res) => {
+    res.json(await sindri.quienAparte(req.usuario.usuario));
+  }));
+
+  router.put('/sindri/aparte', ruta(async (req, res) => {
+    await soloGeneral(req);
+    const b = req.body || {};
+    const hacer = b.aparte === false ? sindri.juntar : sindri.separar;
+    res.json(await hacer(req.usuario.usuario, b.usuario));
+  }));
+
   router.put('/sindri', ruta(async (req, res) => {
     await soloGeneral(req);
     const b = req.body || {};
