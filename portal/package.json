@@ -9,7 +9,7 @@
     "dev": "node --watch server.js",
     "lint": "eslint . && tsc -p .",
     "test": "node --test \"src/**/*.test.js\"",
-    "test:contrato": "node tests/contrato/contrato.test.js && node tests/contrato/framework.test.js",
+    "test:contrato": "node tests/contrato/contrato.test.js && node tests/contrato/framework.test.js && node tests/contrato/personas.test.js",
     "cobertura": "c8 --all --src src --include \"src/**/*.js\" --exclude \"**/*.test.js\" --check-coverage --lines 70 --functions 70 sh -c \"npm test && npm run test:contrato\""
   },
   "engines": {

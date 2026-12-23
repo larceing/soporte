@@ -6,7 +6,7 @@ const fact = require('./index');
 /** @param {import('express').Router} router */
 function rutas(router) {
   router.get('/config', ruta(async (req, res) => {
-    res.json(await fact.config());
+    res.json(await fact.configDe(req.usuario.usuario));
   }));
 
   router.put('/config', ruta(async (req, res) => {
