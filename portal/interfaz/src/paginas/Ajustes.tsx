@@ -3,7 +3,7 @@ import { Alert, Box, Button, Chip, Stack, Tab, Table, TableBody, TableCell, Tabl
 import ContentCopyOutlined from "@mui/icons-material/ContentCopyOutlined";
 import DownloadOutlined from "@mui/icons-material/DownloadOutlined";
 import { useNavigate, useParams } from "react-router-dom";
-import { api, type Cliente, type Config, type Cuenta, type EnvioSindri, type EstadoSindri, type EstadoTareas, type LlaveAgente } from "../api";
+import { api, type Cliente, type Config, type Cuenta, type EnvioSindri, type EstadoSindri, type EstadoTareas, type LlaveAgente, type QuienAparte } from "../api";
 import { Acciones, Campos, Cargando, Elegir, Fallo, Panel, TODO, useAccion, useAvisos, useDatos, useSinGuardar, Vacio } from "../componentes/comunes";
 import { dinero, fechaHora } from "../formato";
 import { useT } from "../i18n";
@@ -352,27 +352,80 @@ function Compartir() {
       </Box>
     );
   return (
-    <Panel titulo={t("aj.compartirTitulo")}>
-      <Ayuda>{t("aj.compartirAyuda")}</Ayuda>
-      {!p.dejo.length && <Ayuda>{t("aj.compartesNada")}</Ayuda>}
-      {lista(t("aj.compartes"), p.dejo.map((x) => ({ quien: x.usuario, que: x.que })), true)}
-      {lista(t("aj.teComparten"), p.meDejan.map((x) => ({ quien: x.de, que: x.que })))}
+    <>
+      <Panel titulo={t("aj.compartirTitulo")}>
+        <Ayuda>{t("aj.compartirAyuda")}</Ayuda>
+        {!p.dejo.length && <Ayuda>{t("aj.compartesNada")}</Ayuda>}
+        {lista(t("aj.compartes"), p.dejo.map((x) => ({ quien: x.usuario, que: x.que })), true)}
+        {lista(t("aj.teComparten"), p.meDejan.map((x) => ({ quien: x.de, que: x.que })))}
+        <Campos>
+          <TextField label={t("aj.compartirCon")} autoComplete="off" value={usuario} onChange={(e) => setUsuario(e.target.value)} slotProps={{ htmlInput: { autoCapitalize: "none" } }} />
+          <Elegir nombre={t("aj.que")} valor={que} cambiar={(v) => setQue(v as Que)} opciones={(["incidencias", "clientes", "horas"] as const).map((q) => [q, t(`aj.q.${q}`)])} />
+        </Campos>
+        <Acciones>
+          <Button
+            variant="contained"
+            disabled={ocupado || !usuario.trim()}
+            onClick={async () => {
+              if (await cambiar(usuario, que, true)) setUsuario("");
+            }}
+          >
+            {t("aj.compartirSi")}
+          </Button>
+          <Button variant="outlined" disabled={ocupado || !usuario.trim()} onClick={() => cambiar(usuario, que, false)}>
+            {t("aj.compartirNo")}
+          </Button>
+        </Acciones>
+      </Panel>
+      <Aparte />
+    </>
+  );
+}
+
+function Aparte() {
+  const { t } = useT();
+  const { confirmar } = useAvisos();
+  const { ocupado, hacer } = useAccion();
+  const { datos: e, error, recargar, poner } = useDatos(() => api.get<QuienAparte>("sindri/aparte"), []);
+  const [usuario, setUsuario] = useState("");
+  if (error) return <Fallo texto={error} reintentar={recargar} />;
+  if (!e) return <Cargando />;
+  if (!e.puede) return null;
+  const cambiar = (quien: string, aparte: boolean) =>
+    hacer(async () => poner(await api.put<QuienAparte>("sindri/aparte", { usuario: quien, aparte })), aparte ? "aj.aparteHecho" : "aj.aparteDeshecho");
+  const juntar = async (quien: string) => {
+    if (await confirmar({ titulo: t("aj.aparteQuitar"), texto: t("aj.aparteQuitarTexto", { x: quien }), si: t("aj.aparteQuitar"), peligro: true })) await cambiar(quien, false);
+  };
+  return (
+    <Panel titulo={t("aj.aparteTitulo")}>
+      <Ayuda>{t("aj.aparteAyuda")}</Ayuda>
+      {e.personas.length + e.aparte.length > 0 && (
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>
+            {t("aj.aparteLista")}
+          </Typography>
+          <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: "wrap" }}>
+            {e.personas.map((x) => (
+              <Chip key={x} label={x} />
+            ))}
+            {e.aparte.map((x) => (
+              <Chip key={x} label={x} onDelete={() => void juntar(x)} />
+            ))}
+          </Stack>
+        </Box>
+      )}
       <Campos>
-        <TextField label={t("aj.compartirCon")} autoComplete="off" value={usuario} onChange={(e) => setUsuario(e.target.value)} slotProps={{ htmlInput: { autoCapitalize: "none" } }} />
-        <Elegir nombre={t("aj.que")} valor={que} cambiar={(v) => setQue(v as Que)} opciones={(["incidencias", "clientes", "horas"] as const).map((q) => [q, t(`aj.q.${q}`)])} />
+        <TextField label={t("aj.compartirCon")} autoComplete="off" value={usuario} onChange={(x) => setUsuario(x.target.value)} slotProps={{ htmlInput: { autoCapitalize: "none" } }} />
       </Campos>
       <Acciones>
         <Button
           variant="contained"
           disabled={ocupado || !usuario.trim()}
           onClick={async () => {
-            if (await cambiar(usuario, que, true)) setUsuario("");
+            if (await cambiar(usuario, true)) setUsuario("");
           }}
         >
-          {t("aj.compartirSi")}
-        </Button>
-        <Button variant="outlined" disabled={ocupado || !usuario.trim()} onClick={() => cambiar(usuario, que, false)}>
-          {t("aj.compartirNo")}
+          {t("aj.aparteSi")}
         </Button>
       </Acciones>
     </Panel>

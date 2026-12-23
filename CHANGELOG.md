@@ -4,6 +4,10 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Añadido
+- Ajustes → Compartir → Quién trabaja aparte: se pone a otra persona a trabajar solo con lo suyo, sin esperar
+  a que ponga su llave de Sindri.
+
 ### Cambiado
 - El código se ha rehecho con el framework: servidor por módulos y pantallas en React, en español e inglés,
   en claro y oscuro, para móvil, tableta y ordenador. Mismas direcciones, llaves, datos y funciones.
