@@ -11,6 +11,9 @@ const COLUMNAS_NUEVAS = new Set(['refresco', 'revisada_en']);
 // Lo que cambia a propósito: las pantallas, que ahora las lleva la interfaz.
 const PANTALLAS = /^GET \/($|\?|js\/|css\/|login|restablecer|img\/)/;
 
+// La huella de una tarea resume su título, que lleva el día en que se abrió la incidencia: cambia
+// cada día. Se compara que la haya; lo que se manda a Tareas ya se compara en cada llamada.
+const conHuella = f => (f.tarea_huella ? { ...f, tarea_huella: '<huella>' } : f);
 const sin = (o, fuera) => Object.fromEntries(Object.entries(o).filter(([k]) => !fuera.has(k)));
 
 function paso(p) {
@@ -45,7 +48,7 @@ function paso(p) {
   });
   for (const tabla of Object.keys(antes.datos)) {
     try {
-      assert.deepStrictEqual(ahora.datos[tabla].map(f => sin(f, COLUMNAS_NUEVAS)), antes.datos[tabla]);
+      assert.deepStrictEqual(ahora.datos[tabla].map(f => conHuella(sin(f, COLUMNAS_NUEVAS))), antes.datos[tabla].map(conHuella));
     } catch (e) {
       fallos.push(tabla + '\n' + e.message);
     }

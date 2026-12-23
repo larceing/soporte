@@ -1,6 +1,7 @@
 // La tarifa general, la moneda, el mínimo de horas y los impuestos con que se da de alta en Sindri.
 const { consulta } = require('../../datos/db');
 const { texto } = require('../../plataforma/util');
+const { vista } = require('./vista');
 
 const CONFIG_DEFECTO = {
   TARIFA_HORA: '15',
@@ -19,6 +20,14 @@ async function config() {
   return mapa;
 }
 
+// La configuración que ve una persona: los datos del emisor son de la empresa de quien lleva el
+// gestor, y quien trabaja con la suya propia no los ve ni se los lleva.
+async function configDe(usuario) {
+  const cfg = await config();
+  if (!(await vista(usuario)).independiente) return cfg;
+  return Object.fromEntries(Object.entries(cfg).filter(([clave]) => clave in CONFIG_DEFECTO));
+}
+
 async function configGuardar(datos) {
   for (const clave of Object.keys(CONFIG_DEFECTO)) {
     if (datos[clave] === undefined) continue;
@@ -30,4 +39,4 @@ async function configGuardar(datos) {
   return config();
 }
 
-module.exports = { config, configGuardar };
+module.exports = { config, configDe, configGuardar };

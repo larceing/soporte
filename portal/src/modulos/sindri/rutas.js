@@ -9,13 +9,17 @@ const sindri = require('./sindri');
 /** @param {import('express').Router} router */
 function rutas(router) {
   // Emisor, clientes y tarifa en el formato que importa Sindri (Empresa → Llevar y traer datos).
+  // Cada uno se lleva lo suyo: sus clientes (y los de lo que tiene por facturar) y, si trabaja con
+  // su propia empresa, sin los datos de la de quien lleva el gestor.
   router.get('/exportar-sindri', ruta(async (req, res) => {
-    const clientes = await consulta('SELECT * FROM ha_cliente ORDER BY nombre');
     const v = await fact.vista(req.usuario.usuario);
     const trabajos = (await sindri.trabajosPendientes()).filter(v.esMio);
+    const usados = new Set(trabajos.map(t => Number(t.cliente_id)));
+    const clientes = (await consulta('SELECT * FROM ha_cliente ORDER BY nombre'))
+      .filter(c => (c.dueno || '') === v.mio || usados.has(Number(c.id)));
     const fecha = new Date().toISOString().slice(0, 10);
     res.set('Content-Disposition', `attachment; filename="gestor-para-sindri-${fecha}.json"`);
-    res.json(datosParaSindri(await fact.config(), clientes, trabajos));
+    res.json(datosParaSindri(await fact.configDe(req.usuario.usuario), clientes, trabajos));
   }));
 
   // Envío automático a Sindri: dónde está, su llave (nunca se devuelve) y cómo fue el último envío.
