@@ -1,0 +1,7 @@
+# La base de datos, también en la red del proxy. Lo añade scripts/instalar-servidor.sh mientras el
+# portal de ese entorno no esté en la red privada (sin BD_PRIVADA=1 en .env). Ver README.md.
+services:
+  bd:
+    networks:
+      - internal
+      - proxy_default

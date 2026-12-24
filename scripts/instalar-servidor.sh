@@ -34,6 +34,9 @@ if [ -n "$NOMBRE_PEDIDO" ] && [ "$NOMBRE_PEDIDO" != "$NOMBRE" ]; then
 fi
 
 COMPOSE="docker compose -p $NOMBRE -f docker-compose.server.yml"
+# Con BD_PRIVADA=1 en .env, la base solo está en la red privada: antes, el portal tiene que entrar
+# en ella (servidor red soporte <entorno> ${NOMBRE}_internal) o se queda sin base.
+[ "${BD_PRIVADA:-}" = 1 ] || COMPOSE="$COMPOSE -f docker-compose.bd-compartida.yml"
 MANTIS=$NOMBRE-mantis
 
 # Lo que el portal del servidor DEV/PRO necesita de esta instalación.

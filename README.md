@@ -124,9 +124,17 @@ aplicación** `larceing/soporte`, **Poner** la versión en DEV, probar en `dev.<
 claves de SSH: el servidor mira `/version/` y, si una versión no responde, vuelve a la anterior.
 
 MantisBT y la base de datos no los despliega el servidor: siguen en su carpeta, una instalación por
-entorno, con `docker-compose.server.yml` y `scripts/instalar-servidor.sh`. Están en la red
-`proxy_default` para que el portal (`soporte-dev`, `soporte-pro`) llegue a ellos por su nombre de
-contenedor. Los servicios del compose se llaman `mantis` y `bd`, no como los contenedores: Docker da
+entorno, con `docker-compose.server.yml` y `scripts/instalar-servidor.sh`. MantisBT está en la red
+`proxy_default`, que comparten todas las apps. La base también, hasta que se pasa a la red privada, en
+este orden (primero DEV; a PRO, con el sí del responsable):
+
+1. `servidor red soporte <entorno> <NOMBRE>_internal`: el portal entra en la red privada.
+2. `BD_PRIVADA=1` en el `.env` de la instalación y `docker network disconnect proxy_default <NOMBRE>-db`
+   (sin parar la base; el script ya no la vuelve a poner).
+
+Para volver atrás: quitar `BD_PRIVADA`, `docker network connect proxy_default <NOMBRE>-db` y
+`servidor red soporte <entorno> quitar`. El portal (`soporte-dev`, `soporte-pro`) llega a los dos por su
+nombre de contenedor. Los servicios del compose se llaman `mantis` y `bd`, no como los contenedores: Docker da
 a cada contenedor el nombre de su servicio en todas sus redes, y si se llamaran `incidencias-db`,
 ese nombre apuntaría también a la base de datos de DEV y PRO fallaría a ratos.
 

@@ -2,8 +2,9 @@
 #
 # El portal no sale de aquí: lo despliega el servidor DEV/PRO desde la imagen
 # ghcr.io/larceing/soporte (servidor.json) como contenedor soporte-<entorno>,
-# que solo está en la red del proxy. Por eso MantisBT y la base de datos están
-# también en esa red: el portal llega a ellos por su nombre de contenedor.
+# en la red del proxy y en la privada de esta instalación (`servidor red`): llega
+# a MantisBT y a la base por su nombre de contenedor. Si todavía no está en la
+# privada, la base va también en la del proxy (docker-compose.bd-compartida.yml).
 #
 # NOMBRE (en .env) distingue las instalaciones: incidencias (PRO) e
 # incidencias-dev (DEV). Sin puertos publicados.
@@ -47,7 +48,6 @@ services:
       - incidencias-db-data:/var/lib/mysql
     networks:
       - internal
-      - proxy_default
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
